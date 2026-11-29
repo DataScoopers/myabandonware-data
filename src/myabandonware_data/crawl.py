@@ -284,7 +284,7 @@ def crawl(
         "snapshot_date": settings.snapshot_date,
         "crawl_started": started_at,
         "crawl_ended": ended_at,
-        "partial": bool(missing) or stopped_early,
+        "partial": bool(missing) or stopped_early or settings.limit is not None,
         "limit": settings.limit,
         "stopped_early": stopped_early,
         "sitemap_count": len(slugs),
