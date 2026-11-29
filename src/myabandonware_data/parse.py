@@ -121,7 +121,7 @@ def parse_downloads(page: str) -> list[dict[str, Any]]:
 def parse_game_page(page: str, requested_slug: str, final_url: str) -> dict[str, Any]:
     vg = jsonld_videogame(page)
     canonical_slug = final_url.rstrip("/").rsplit("/", 1)[-1]
-    id_match = re.search(r"-([a-z0-9]{2})$", canonical_slug)
+    id_match = re.search(r"-([a-z0-9]{1,4})$", canonical_slug)
     game_id = id_match.group(1) if id_match else None
 
     intro = re.search(
