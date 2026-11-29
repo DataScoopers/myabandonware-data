@@ -228,3 +228,44 @@ def test_sitemap_slugs():
     import gzip
     xml = b'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://www.myabandonware.com/game/doom-1nd</loc></url></urlset>'
     assert sitemap_slugs(gzip.compress(xml)) == ["doom-1nd"]
+
+
+def test_parse_single_platform_akalabeth():
+    r = parse_game_page(load_fixture("akalabeth-world-of-doom-3"), "akalabeth-world-of-doom-3", f"{BASE}/game/akalabeth-world-of-doom-3")
+    assert r["title"] == "Akalabeth: World of Doom"
+    assert r["game_id"] == "3"
+    assert r["main_platform"] == "Apple II"
+    assert r["year"] == 1980
+    assert r["genres"] == ["Role-Playing (RPG)"]
+    assert r["themes"] == ["Fantasy", "Turn-based", "Dungeon Crawler", "Medieval"]
+    assert r["perspectives"] == ["1st-Person", "Top-Down", "Fixed / Flip-screen"]
+    assert r["publishers"] == ["California Pacific Computer Co."]
+    assert r["releases"] == [
+        {"country": "United States", "year": 1980},
+        {"country": "United States", "year": 1981},
+    ]
+
+
+def test_parse_single_platform_variants():
+    castle = parse_game_page(load_fixture("castle-elsinore-j"), "castle-elsinore-j", f"{BASE}/game/castle-elsinore-j")
+    assert castle["genres"] == ["Adventure"]
+    assert castle["themes"] == ["Interactive Fiction", "Fantasy"]
+    assert castle["publishers"] == ["Temple Software, Inc."]
+    assert castle["releases"] == [{"country": "United States", "year": 1992}]
+    suite = parse_game_page(load_fixture("executive-suite-r"), "executive-suite-r", f"{BASE}/game/executive-suite-r")
+    assert suite["genres"] == ["Simulation"]
+    assert suite["themes"] == ["Managerial"]
+    assert suite["publishers"] == ["Armonk Corporation"]
+
+
+def test_validate_warns_on_sparse_games(tmp_path):
+    raw = tmp_path / "raw"
+    (raw / "games").mkdir(parents=True)
+    sparse = {"slug": "empty-x", "canonical_url": "x", "title": "Empty", "jsonld_platforms": [], "downloads": [], "other_releases": [], "releases": []}
+    rich = parse_game_page(load_fixture("akalabeth-world-of-doom-3"), "akalabeth-world-of-doom-3", f"{BASE}/game/akalabeth-world-of-doom-3")
+    write_json_atomic(raw / "games" / "empty-x.json", sparse)
+    write_json_atomic(raw / "games" / "akalabeth-world-of-doom-3.json", rich)
+    tables, meta = normalize_snapshot(raw, "2026-01-01")
+    v = validate_tables(tables, meta)
+    assert v["errors"] == []
+    assert any("empty-x" in w for w in v["warnings"])

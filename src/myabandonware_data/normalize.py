@@ -144,6 +144,19 @@ def validate_tables(
             orphans[name] = missing
             errors.append(f"{name}: {missing} rows reference slugs not present in games")
 
+    genre_slugs = {row["slug"] for row in tables["game_genres"]}
+    publisher_slugs = {row["slug"] for row in tables["game_publishers"]}
+    platform_slugs = {row["slug"] for row in tables["game_platforms"]}
+    sparse = [
+        slug for slug in slug_set
+        if slug not in genre_slugs and slug not in publisher_slugs and slug not in platform_slugs
+    ]
+    if sparse:
+        warnings.append(
+            f"{len(sparse)} games parsed with no genre, no publisher and no platform detail: "
+            + ", ".join(sorted(sparse)[:10])
+        )
+
     if sitemap_count is not None:
         counts["sitemap_expected"] = sitemap_count
         if len(slugs) != sitemap_count:

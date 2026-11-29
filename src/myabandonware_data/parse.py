@@ -139,7 +139,12 @@ def parse_game_page(page: str, requested_slug: str, final_url: str) -> dict[str,
 
     meta_start = page.find("game-metadatas")
     other_start = page.find("game-metadatas__line--other-releases")
-    main_fragment = page[meta_start:other_start] if 0 <= meta_start < other_start else ""
+    if 0 <= meta_start < other_start:
+        main_fragment = page[meta_start:other_start]
+    elif meta_start >= 0:
+        main_fragment = page[meta_start:]
+    else:
+        main_fragment = ""
     fields: dict[str, list[tuple[str, list[str]]]] = {}
     releases: list[dict[str, Any]] = []
     for label, value, links in metadata_lines(main_fragment):
@@ -149,11 +154,18 @@ def parse_game_page(page: str, requested_slug: str, final_url: str) -> dict[str,
         else:
             fields.setdefault(key, []).append((value, links))
 
+    comma_split_fields = {"genre", "theme", "perspective", "perspectives"}
+
     def values_for(*names: str) -> list[str]:
         out: list[str] = []
         for name in names:
             for value, links in fields.get(name, []):
-                items = links if links else [value]
+                if links:
+                    items = links
+                elif name in comma_split_fields:
+                    items = [piece.strip() for piece in value.split(",")]
+                else:
+                    items = [value]
                 for item in items:
                     item = item.strip()
                     if item and item not in out:
