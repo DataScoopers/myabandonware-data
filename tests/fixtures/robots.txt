@@ -1,0 +1,38 @@
+Sitemap: https://www.myabandonware.com/games.xml.gz
+Sitemap: https://www.myabandonware.com/companies.xml.gz
+Sitemap: https://www.myabandonware.com/site.xml.gz
+
+User-agent: *
+
+# Files, not pages.
+Disallow: /download/
+Disallow: /play-url/
+Disallow: /visual/r-
+
+# Answered only to a script, or written to.
+Disallow: /game/rate/
+Disallow: /game/comment/
+Disallow: /game/comments/
+Disallow: /game/vote/
+Disallow: /game/votes/merge
+Disallow: /game/playstat/
+Disallow: /game/playcomment/
+Disallow: /game/playcomments/
+Disallow: /theme
+Disallow: /skin
+
+# A different game on every hit.
+Disallow: /browse/random
+
+# Accounts and the funnels into them.
+Disallow: /account
+Disallow: /favorites
+Disallow: /login
+Disallow: /register
+Disallow: /logout
+Disallow: /subscribe
+Disallow: /unsubscribe/
+Disallow: /donation/
+
+# Search results.
+Disallow: /search
